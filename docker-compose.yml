@@ -10,12 +10,19 @@ name: argus
 # it writes only to its volume and, where it needs one, a tmpfs. None of them
 # needs a capability back, so there is no cap_add; docs/security.md#hardening
 # lists what each one runs as and why (tests/test_configs.py enforces it).
+# Its container log is capped at 3 files of 10 MB: Docker keeps logs without limit
+# by default, until the disk is full.
 x-hardened: &hardened
   security_opt:
     - no-new-privileges:true
   cap_drop:
     - ALL
   read_only: true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
 
 # Shared settings for the exportarr services below (one per *arr / SABnzbd app).
 # Each mounts its app's API key, secrets/<app>_api_key, as /run/secrets/api_key.

@@ -16,6 +16,12 @@ services:
     cap_drop:
       - ALL
     read_only: true
+    # Docker keeps container logs without limit by default.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     volumes:
       - loki_data:/loki
     ports:

@@ -801,6 +801,24 @@ def test_every_service_has_a_read_only_root_filesystem(path: str, name: str) -> 
     assert service(path, name).get("read_only") is True, f"{path}: {name}"
 
 
+@pytest.mark.parametrize(("path", "name"), SERVICES)
+def test_every_service_caps_its_container_log(path: str, name: str) -> None:
+    """Docker's default keeps a container's log without limit, until the disk is full."""
+    assert service(path, name).get("logging") == {
+        "driver": "json-file",
+        "options": {"max-size": "10m", "max-file": "3"},
+    }, f"{path}: {name}"
+
+
+def test_the_push_proxy_caps_its_container_log() -> None:
+    """The TLS overlay needs Compose's !override tag, which a plain YAML loader refuses, so read it as text."""
+    proxy = (ROOT / "docker-compose.tls.yml").read_text(encoding="utf-8").partition("  push-proxy:\n")[2]
+    assert yaml.safe_load(proxy)["logging"] == {
+        "driver": "json-file",
+        "options": {"max-size": "10m", "max-file": "3"},
+    }
+
+
 def test_only_the_agent_and_the_intel_gpu_exporter_get_a_capability_back() -> None:
     """Adding one is a decision: document it in docs/security.md#hardening and list it here."""
     configs = {(path, name): service(path, name) for path, name in SERVICES}

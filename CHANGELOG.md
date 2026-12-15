@@ -25,6 +25,11 @@ Each release's notes on GitHub are its section here.
 
 ### Fixed (unreleased)
 
+- Every container's log is capped at 3 files of 10 MB. Docker keeps container
+  logs without limit by default, so they could fill the server's disk and stop
+  everything on it. Upgrading recreates each container once, which deletes its
+  old log. On monitored hosts, copy the new `agent/compose.yml`.
+
 - Renovate now regenerates the compiled Python dependency file and hashes with
   pip-compile instead of directly editing the compiled requirements.
 
