@@ -4,11 +4,20 @@
 # `docker compose up -d`. Or use the equivalent `docker run` in the README.
 name: argus-agent
 
+# Caps each container's log at 3 files of 10 MB: Docker keeps logs without limit
+# by default, until the disk is full.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   agent:
     image: ${ARGUS_AGENT_IMAGE:-ghcr.io/honeybeartech/argus-agent:0.9.0}
     container_name: argus-agent
     restart: unless-stopped
+    logging: *logging
     # What the agent still needs, and why, is in docs/security.md#hardening.
     # Host network: node_exporter reads the network interfaces from /proc/net,
     # which shows only the network namespace the agent itself runs in.
@@ -64,6 +73,7 @@ services:
     image: ghcr.io/jsclayton/prometheus-plex-exporter@sha256:18ef1b2197efbcb75bd7276380955760995f10a9fbe55106809a6fcff91c2940
     container_name: argus-plex-exporter
     restart: unless-stopped
+    logging: *logging
     profiles: [plex]
     # The image runs as root; it needs no file at all.
     user: "65534:65534"
@@ -90,6 +100,7 @@ services:
     image: utkuozdemir/nvidia_gpu_exporter:1.19.0
     container_name: argus-gpu-exporter
     restart: unless-stopped
+    logging: *logging
     profiles: [gpu]
     # The image runs as nobody (65534); the GPU's device files are open to all.
     security_opt:
@@ -120,6 +131,7 @@ services:
     image: ${ARGUS_INTEL_GPU_EXPORTER_IMAGE:-ghcr.io/honeybeartech/argus-intel-gpu-exporter:0.9.0}
     container_name: argus-intel-gpu-exporter
     restart: unless-stopped
+    logging: *logging
     profiles: [intel-gpu]
     # Root, but with no capability except PERFMON (Docker gives an added
     # capability to root only), can't gain others, read-only filesystem.

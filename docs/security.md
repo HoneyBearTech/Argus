@@ -82,7 +82,8 @@ Loki must not be reachable from outside it.
 9. **Bounded storage.** Prometheus keeps 30 days or 8 GB, Loki 30 days with an
    ingestion rate limit, and
    noisy exporters are trimmed at scrape time, so a misbehaving source can't
-   fill the disk unchecked.
+   fill the disk unchecked. Each container's own log is capped at 3 files of
+   10 MB.
 
 ## What Argus does not protect against
 
