@@ -39,6 +39,10 @@ Each release's notes on GitHub are its section here.
 
 ### Changed
 
+- Renovate may open its weekly updates during the whole of Monday instead of
+  only before 06:00 America/Chicago, a window its runs could miss. New major
+  versions of the Compose and Dockerfile images no longer merge by themselves:
+  Renovate opens the pull request and the maintainer merges it.
 - Renovate now merges its own pull requests, major updates included, once every
   check on the pull request has passed and the new version is 3 days old.
 - Updated the probe exporter to 0.29.1, DNS exporter to 1.3.1, network
