@@ -109,21 +109,23 @@ Released Argus images carry an SBOM listing every package in them
 ## Tracking dependencies
 
 When its integration is enabled, **Renovate** follows
-[`renovate.json`](../renovate.json): it checks weekly in the
-`America/Chicago` timezone, opens labeled pull requests, and maintains a
+[`renovate.json`](../renovate.json): it checks all day every Monday
+in the `America/Chicago` timezone (it runs only every few hours, so a shorter
+window can pass without a run), opens labeled pull requests, and maintains a
 Dependency Dashboard. Minor and patch updates across all managers share one
 pull request; major updates receive an additional `major` label. Dependency and
 security labels remain enabled.
 
-Renovate merges its pull requests by itself (squash), major updates included,
-once every check on the pull request has passed. Because `main` has no required
-status checks, GitHub's own auto-merge is off (`platformAutomerge: false`):
-Renovate does the merge on its next run, after the checks are green. A new
-version waits 3 days after its release before it is proposed
-(`minimumReleaseAge`, with `timestamp-optional` so a registry that reports no
-release date doesn't hold an update back forever). Fixes for vulnerability
-alerts and image rebuilds (a new digest under the same tag) skip the wait.
-Nothing is kept manual: every update merges the same way.
+Renovate merges its pull requests by itself (squash) once every check on the
+pull request has passed. Because `main` has no required status checks, GitHub's
+own auto-merge is off (`platformAutomerge: false`): Renovate does the merge on
+its next run, after the checks are green. A new version waits 3 days after its
+release before it is proposed (`minimumReleaseAge`, with `timestamp-optional` so
+a registry that reports no release date doesn't hold an update back forever).
+Fixes for vulnerability alerts and image rebuilds (a new digest under the same
+tag) skip the wait. A new major version of an image in the Compose files or the
+Dockerfiles is kept manual: Renovate opens its pull request and a maintainer
+merges it, after reading the release notes. Everything else merges the same way.
 
 Maintainers should verify that the Renovate integration is installed and
 review Settings → Code security for overlapping update automation: keep
