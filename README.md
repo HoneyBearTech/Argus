@@ -700,10 +700,10 @@ and the workflows on every push and pull request and weekly, a weekly
 images, [OpenSSF Scorecard](https://scorecard.dev/) scores the repo's
 supply-chain practices weekly (see the badge above). When its integration is
 enabled, Renovate follows [`renovate.json`](renovate.json): weekly dependency
-PRs and grouped minor and patch updates. Renovate merges every update, majors
-included, by itself once every check on the pull request has passed and the new
-version is 3 days old. How dependencies are handled is in
-[docs/dependencies.md](docs/dependencies.md).
+PRs and grouped minor and patch updates. Renovate merges updates by itself once
+every check on the pull request has passed and the new version is 3 days old,
+except new major versions of the images, which a maintainer merges. How
+dependencies are handled is in [docs/dependencies.md](docs/dependencies.md).
 
 ## Operations
 
