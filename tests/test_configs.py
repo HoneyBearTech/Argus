@@ -887,3 +887,28 @@ def test_kubernetes_agent_leaves_out_pod_volumes() -> None:
     assert pattern.match("/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/0a1b/shm")
     assert not pattern.match("/")
     assert not pattern.match("/var/lib/longhorn")
+
+
+def test_deploys_table_empty_cells_do_not_claim_that_no_stack_reports() -> None:
+    panels = json.loads((ROOT / "dashboards/ci/deploys.json").read_text())["panels"]
+    config = next(p for p in panels if p["type"] == "table" and p["title"] == "Stacks")["fieldConfig"]
+
+    def prop(field: str, name: str) -> str | list[dict] | None:
+        # Grafana applies every matching override in order: the last one wins.
+        values = [
+            q["value"]
+            for o in config["overrides"]
+            if o["matcher"] in ({"id": "byRegexp", "options": "/.*/"}, {"id": "byName", "options": field})
+            for q in o["properties"]
+            if q["id"] == name
+        ]
+        return values[-1] if values else None
+
+    # The whole table is empty: no stack reports.
+    assert config["defaults"]["noValue"] == "No stacks reporting"
+    # One cell is empty: that stack has no such value, e.g. no failure.
+    for field in ("Deployed commit", "Failure", "Last deploy", "Took"):
+        assert prop(field, "noValue") == "\u2013"
+    # homelab-pull leaves the series out when a run didn't read the branch.
+    special = [m["options"] for m in prop("In sync", "mappings") if m["type"] == "special"]
+    assert [(o["match"], o["result"]["text"]) for o in special] == [("null", "Unknown")]

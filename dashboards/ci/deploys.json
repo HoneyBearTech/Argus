@@ -541,7 +541,7 @@
       "id": 8,
       "type": "table",
       "title": "Stacks",
-      "description": "One row per stack, from the metrics file homelab-pull rewrites after every run. In sync: the deployed commit is what the branch points at. Last run: Error when it failed before deploying (GitHub unreachable, bad settings) or the deploy failed. Took: the last successful deploy, from fast-forward to healthy.",
+      "description": "One row per stack, from the metrics file homelab-pull rewrites after every run. In sync: the deployed commit is what the branch points at. Unknown: the last run didn't read the branch (GitHub unreachable, deploys paused, or a backup running). Last run: Error when it failed before deploying (GitHub unreachable, bad settings) or the deploy failed. Took: the last successful deploy, from fast-forward to healthy.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -674,6 +674,18 @@
         "overrides": [
           {
             "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2013"
+              }
+            ]
+          },
+          {
+            "matcher": {
               "id": "byName",
               "options": "Deployed commit"
             },
@@ -707,6 +719,17 @@
                         "text": "No",
                         "color": "orange",
                         "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Unknown",
+                        "color": "text",
+                        "index": 2
                       }
                     }
                   }

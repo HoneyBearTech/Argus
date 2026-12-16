@@ -33,6 +33,10 @@ Each release's notes on GitHub are its section here.
 - Renovate now regenerates the compiled Python dependency file and hashes with
   pip-compile instead of directly editing the compiled requirements.
 
+- Deploys dashboard: an empty cell in the Stacks table no longer reads "No
+  stacks reporting" beside a stack that does report. It shows a dash, and "In
+  sync" shows "Unknown" when the last run didn't read the branch.
+
 - NAS disk tables and temperature charts accept both legacy hexadecimal and
   readable disk identifiers, preserving separate disks when upgrading the SNMP
   exporter.
