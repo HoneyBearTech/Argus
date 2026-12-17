@@ -57,7 +57,7 @@ jobs:
         run: |
           for dockerfile in images/*/Dockerfile agent/Dockerfile; do
             echo "$dockerfile"
-            docker run --rm -i hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d \
+            docker run --rm -i hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d \
               hadolint --failure-threshold style - < "$dockerfile"
           done
 
@@ -66,7 +66,7 @@ jobs:
         run: |
           for config in config.alloy kubernetes.alloy; do
             docker run --rm -v "$PWD/agent/$config:/etc/alloy/$config:ro" \
-              grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189 \
+              grafana/alloy:v1.22.1@sha256:74a1164f67d9ca7aa08e2d83cbe757bfcc1347376f89b90ac41ab1b668881ee9 \
               fmt "/etc/alloy/$config" | diff -u "agent/$config" -
           done
 
@@ -90,11 +90,11 @@ jobs:
             -v "$PWD/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
             -v "$PWD/targets.example:/etc/prometheus/targets:ro" \
             -v "$PWD/secrets.example:/etc/prometheus/secrets:ro" \
-            --entrypoint promtool prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 \
+            --entrypoint promtool prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
             check config /etc/prometheus/prometheus.yml
           docker run --rm \
             -v "$PWD/secrets.example:/w/example:ro" -v "$PWD/tests/fixtures/prometheus-auth:/w/ci:ro" \
-            --entrypoint promtool prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 \
+            --entrypoint promtool prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
             check web-config /w/example/prometheus-web.yml /w/ci/prometheus-web.yml
 
       # The shipped alert rule and dashboard queries, run against synthetic series (tests/promql/).
@@ -102,7 +102,7 @@ jobs:
         run: |
           python scripts/promql_tests.py --out "$RUNNER_TEMP/promql"
           docker run --rm -v "$RUNNER_TEMP/promql:/tests:ro" --entrypoint sh \
-            prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 \
+            prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
             -c 'promtool test rules /tests/*.yml'
 
       - name: snmp_exporter config (bundled modules + Synology SSD cache module + example credentials)
@@ -117,14 +117,14 @@ jobs:
         run: |
           docker run --rm \
             -v "$PWD/blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro" \
-            prom/blackbox-exporter:v0.29.1 \
+            prom/blackbox-exporter:v0.30.0 \
             --config.file=/etc/blackbox/blackbox.yml --config.check
 
       - name: Loki config
         run: |
           docker run --rm \
             -v "$PWD/logs/loki.yaml:/etc/loki/loki.yaml:ro" \
-            grafana/loki:3.7.10 \
+            grafana/loki:3.7.11 \
             -config.file=/etc/loki/loki.yaml -verify-config
 
       # The proxy error alert uses LogQL, so promtool cannot evaluate it.
@@ -132,7 +132,7 @@ jobs:
         run: |
           loki_id=$(docker run -d --rm -p 127.0.0.1::3100 --tmpfs /loki:uid=10001,gid=10001 \
             -v "$PWD/logs/loki.yaml:/etc/loki/local-config.yaml:ro" \
-            grafana/loki:3.7.10@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7 \
+            grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e \
             -config.file=/etc/loki/local-config.yaml)
           trap 'docker stop "$loki_id" >/dev/null' EXIT
           loki_port=$(docker port "$loki_id" 3100 | cut -d: -f2)
