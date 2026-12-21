@@ -57,7 +57,7 @@ jobs:
         run: |
           for dockerfile in images/*/Dockerfile agent/Dockerfile; do
             echo "$dockerfile"
-            docker run --rm -i hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d \
+            docker run --rm -i hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569 \
               hadolint --failure-threshold style - < "$dockerfile"
           done
 
@@ -66,7 +66,7 @@ jobs:
         run: |
           for config in config.alloy kubernetes.alloy; do
             docker run --rm -v "$PWD/agent/$config:/etc/alloy/$config:ro" \
-              grafana/alloy:v1.22.1@sha256:74a1164f67d9ca7aa08e2d83cbe757bfcc1347376f89b90ac41ab1b668881ee9 \
+              grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74 \
               fmt "/etc/alloy/$config" | diff -u "agent/$config" -
           done
 
