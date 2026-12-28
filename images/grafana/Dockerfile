@@ -1,6 +1,6 @@
 # Argus Grafana: dashboards, datasources and alert rules baked in.
 # Build context: repository root.
-FROM grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+FROM grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
 
 # Plugins come only from this image. Grafana's background installer would otherwise download plugins
 # from grafana.com at every start into the data volume, where they override the bundled ones: code that
